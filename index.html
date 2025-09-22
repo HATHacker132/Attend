@@ -1,0 +1,475 @@
+<!-- admin-dashboard.html -->
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Admin Dashboard — Automated Attendance</title>
+  <style>
+    :root{
+      --bg:#0f1724;
+      --card:#071032;
+      --muted:#94a3b8;
+      --accent:#06b6d4;
+      --glass: rgba(255,255,255,0.04);
+      --glass-2: rgba(255,255,255,0.02);
+      --success: #16a34a;
+      --danger: #ef4444;
+      --radius: 12px;
+      --max-width: 1100px;
+      font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+    }
+
+    /* page layout */
+    body{
+      margin:0;
+      background: linear-gradient(180deg,#071026 0%, #041225 100%);
+      color: #e6eef8;
+      -webkit-font-smoothing:antialiased;
+      -moz-osx-font-smoothing:grayscale;
+      padding:20px;
+      display:flex;
+      justify-content:center;
+    }
+    .wrap{
+      width:100%;
+      max-width:var(--max-width);
+    }
+
+    header{
+      display:flex;
+      gap:12px;
+      align-items:center;
+      justify-content:space-between;
+      margin-bottom:18px;
+    }
+    .brand{
+      display:flex;
+      gap:12px;
+      align-items:center;
+    }
+    .logo{
+      width:46px;height:46px;border-radius:10px;background:linear-gradient(135deg,var(--accent),#3b82f6);display:flex;align-items:center;justify-content:center;font-weight:700;color:#021026;
+      box-shadow: 0 6px 18px rgba(2,6,23,0.6);
+    }
+    h1{ font-size:18px; margin:0; }
+    p.lead{ margin:0; color:var(--muted); font-size:13px }
+
+    .top-actions{
+      display:flex;
+      gap:8px;
+      align-items:center;
+    }
+    .btn{
+      background:var(--glass);
+      border:1px solid rgba(255,255,255,0.04);
+      color:inherit;
+      padding:8px 12px;
+      border-radius:10px;
+      font-weight:600;
+      cursor:pointer;
+      font-size:13px;
+      display:inline-flex;
+      gap:8px;
+      align-items:center;
+    }
+    .btn.ghost{ background:transparent; border:1px solid rgba(255,255,255,0.06); }
+    .btn.primary{ background: linear-gradient(90deg,var(--accent),#3b82f6); color:#021026; border:none; }
+    .status{
+      padding:6px 10px;border-radius:999px;font-weight:700;font-size:12px;
+      display:inline-flex;gap:8px;align-items:center;
+      background:var(--glass-2);
+      border:1px solid rgba(255,255,255,0.02);
+    }
+    .status.off{ color:var(--muted); }
+    .status.on{ color:var(--success); }
+
+    /* grid */
+    .grid{
+      display:grid;
+      grid-template-columns: 1fr 340px;
+      gap:14px;
+    }
+    @media (max-width:880px){ .grid{ grid-template-columns: 1fr; } }
+
+    /* main card */
+    .card{
+      background: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+      padding:14px;
+      border-radius:var(--radius);
+      box-shadow: 0 8px 30px rgba(2,6,23,0.6);
+      border: 1px solid rgba(255,255,255,0.03);
+    }
+
+    /* overview tiles */
+    .tiles{ display:flex; gap:10px; margin-bottom:12px; flex-wrap:wrap; }
+    .tile{
+      flex:1 1 200px;
+      min-width:160px;
+      padding:12px;border-radius:12px;background:linear-gradient(180deg, rgba(255,255,255,0.01), rgba(255,255,255,0.00));
+      border:1px solid rgba(255,255,255,0.02);
+    }
+    .tile h3{ margin:0; font-size:12px; color:var(--muted); font-weight:600 }
+    .tile p{ margin:6px 0 0; font-size:18px; font-weight:800 }
+
+    /* controls area */
+    .controls{ display:flex; gap:8px; align-items:center; margin-bottom:12px; flex-wrap:wrap; }
+    .search{
+      flex:1; min-width:180px;
+      background:rgba(255,255,255,0.02); border-radius:10px; padding:8px 10px; display:flex; gap:8px; align-items:center;
+      border:1px solid rgba(255,255,255,0.02);
+    }
+    .search input{ background:transparent; border:none; outline:none; color:inherit; width:100%; font-size:14px }
+
+    .select{ padding:8px 10px; border-radius:10px; background:transparent; border:1px solid rgba(255,255,255,0.04); color:var(--muted) }
+
+    /* table */
+    table{ width:100%; border-collapse:collapse; font-size:14px; margin-top:8px; }
+    th, td{ text-align:left; padding:10px 8px; border-bottom:1px dashed rgba(255,255,255,0.03); color: #d9e9ff; }
+    th{ font-size:12px; color:var(--muted); font-weight:700; }
+    tr:hover td{ background: linear-gradient(90deg, rgba(255,255,255,0.01), transparent); }
+
+    .avatar{
+      width:40px;height:40px;border-radius:8px;background:#0b1b2b;display:inline-flex;align-items:center;justify-content:center;color:var(--muted);font-weight:800;margin-right:8px;
+      border:1px solid rgba(255,255,255,0.02);
+    }
+    .small{ font-size:12px; color:var(--muted) }
+
+    /* sidebar */
+    .sidebar{ display:flex;flex-direction:column; gap:12px; }
+    .sidebar .card{ padding:12px; display:flex; flex-direction:column; gap:10px; }
+
+    .chart{
+      width:100%;height:120px;border-radius:10px;padding:8px;background:linear-gradient(180deg, rgba(255,255,255,0.01), transparent); border:1px solid rgba(255,255,255,0.02);
+      display:flex;align-items:flex-end;gap:6px;
+    }
+    .bar{ flex:1; display:flex; flex-direction:column; align-items:center; justify-content:flex-end; gap:6px; padding:6px 0; }
+    .bar > div{ width:18px; border-radius:6px; background:linear-gradient(180deg,var(--accent),#3b82f6); display:block; }
+
+    /* modal */
+    .modal-backdrop{ position:fixed; inset:0; display:none; align-items:center; justify-content:center; z-index:60; background:rgba(1,4,10,0.6); }
+    .modal{ width:100%; max-width:520px; background: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01)); padding:16px; border-radius:14px; border:1px solid rgba(255,255,255,0.03); }
+    .modal h2{ margin:0 0 8px 0; }
+    .form-row{ display:flex; gap:8px; margin-bottom:8px; }
+    .form-row input[type="text"], .form-row input[type="file"], .form-row input[type="date"]{
+      background:transparent;border:1px solid rgba(255,255,255,0.03); padding:8px;border-radius:8px;color:inherit;flex:1;
+    }
+
+    footer{ margin-top:16px; color:var(--muted); font-size:13px; text-align:center; }
+    .muted{ color:var(--muted); font-size:13px; }
+    .pill{ padding:6px 8px;border-radius:999px;background:rgba(255,255,255,0.02); border:1px solid rgba(255,255,255,0.02); font-weight:700; font-size:12px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="brand">
+        <div class="logo">AS</div>
+        <div>
+          <h1>Automated Attendance — Admin</h1>
+          <p class="lead">Rural Schools | Offline-first • Lightweight prototype</p>
+        </div>
+      </div>
+
+      <div class="top-actions">
+        <div id="syncStatus" class="status off"><span>●</span><span class="small">Offline</span></div>
+        <button class="btn ghost" id="exportBtn" title="Export CSV">Export CSV</button>
+        <button class="btn primary" id="openRegister">+ Register Student</button>
+      </div>
+    </header>
+
+    <div class="grid">
+      <!-- main -->
+      <main class="card">
+        <div class="tiles" aria-hidden>
+          <div class="tile">
+            <h3>Total Students</h3>
+            <p id="totalStudents">—</p>
+          </div>
+          <div class="tile">
+            <h3>Today's Attendance</h3>
+            <p id="todayAttendance">—</p>
+          </div>
+          <div class="tile">
+            <h3>Unsynced Records</h3>
+            <p id="unsynced">—</p>
+          </div>
+        </div>
+
+        <div class="controls">
+          <div class="search">
+            🔎 <input id="searchInput" placeholder="Search student name or roll" />
+          </div>
+          <select id="filterSelect" class="select">
+            <option value="all">All students</option>
+            <option value="present">Present today</option>
+            <option value="absent">Absent today</option>
+          </select>
+          <input id="dateInput" type="date" class="select" />
+          <button class="btn" id="refreshBtn">Refresh</button>
+        </div>
+
+        <div style="overflow:auto;">
+          <table id="studentsTable" aria-live="polite">
+            <thead>
+              <tr>
+                <th>Student</th>
+                <th>Roll</th>
+                <th>Last Seen</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="studentsTbody">
+              <!-- rows inserted by JS -->
+            </tbody>
+          </table>
+        </div>
+
+      </main>
+
+      <!-- sidebar -->
+      <aside class="sidebar">
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <div>
+              <div class="muted">Attendance Trend</div>
+              <div class="small">Last 7 days</div>
+            </div>
+            <div class="pill" id="percentPresent">—</div>
+          </div>
+
+          <div class="chart" id="trendChart" aria-hidden>
+            <!-- bars will be injected -->
+          </div>
+        </div>
+
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <div>
+              <div class="muted">Sync</div>
+              <div class="small">Local ↔ Cloud</div>
+            </div>
+            <div><button class="btn" id="syncNow">Sync Now</button></div>
+          </div>
+          <p class="small muted" style="margin:8px 0 0 0">Automatic sync when connection is available. You can also sync manually.</p>
+        </div>
+
+      </aside>
+    </div>
+
+    <footer>
+      Prototype — replace client-side sample logic with your real API calls. Works on phone and desktop.
+    </footer>
+  </div>
+
+  <!-- Register modal -->
+  <div id="modalBackdrop" class="modal-backdrop" role="dialog" aria-modal="true">
+    <div class="modal">
+      <h2>Register Student</h2>
+      <div class="form-row">
+        <input id="regName" type="text" placeholder="Student name" />
+        <input id="regRoll" type="text" placeholder="Roll (optional)" />
+      </div>
+      <div class="form-row">
+        <input id="regPhoto" type="file" accept="image/*" />
+      </div>
+      <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:8px;">
+        <button class="btn ghost" id="closeModal">Cancel</button>
+        <button class="btn primary" id="saveStudent">Save</button>
+      </div>
+      <p id="regMsg" class="small muted" style="margin-top:8px"></p>
+    </div>
+  </div>
+
+  <script>
+    /*********************
+     * Demo / client logic
+     * Replace with API calls to your backend:
+     * - GET /students
+     * - POST /register_student {name, roll, image_b64}
+     * - GET /get_attendance?date=YYYY-MM-DD
+     * - POST /mark_attendance {image_b64}
+     *********************/
+
+    // Sample in-memory dataset (for demo). In production, fetch from backend.
+    let students = [
+      { id: 1, name: "Ravi Kumar", roll: "A01", photo: null, lastSeen: null },
+      { id: 2, name: "Sita Devi", roll: "A02", photo: null, lastSeen: null },
+      { id: 3, name: "Mohan Lal", roll: "A03", photo: null, lastSeen: null }
+    ];
+
+    let attendance = []; // {id, studentId, timestamp, synced: boolean}
+
+    // Utilities
+    const $ = id => document.getElementById(id);
+    const todayISODate = () => new Date().toISOString().split('T')[0];
+
+    // Render functions
+    function renderOverview(){
+      $('totalStudents').textContent = students.length;
+      const today = todayISODate();
+      const presentToday = attendance.filter(a => a.timestamp.split('T')[0] === today).map(a=>a.studentId);
+      $('todayAttendance').textContent = [...new Set(presentToday)].length;
+      const unsynced = attendance.filter(a=>!a.synced).length;
+      $('unsynced').textContent = unsynced;
+      $('percentPresent').textContent = Math.round((([...new Set(presentToday)].length) / Math.max(students.length,1))*100) + '%';
+    }
+
+    function renderTable(filter = 'all', query = '', date=null){
+      const tbody = $('studentsTbody');
+      tbody.innerHTML = '';
+      // compute who was present on selected date
+      const targetDate = date || todayISODate();
+      const presentIds = new Set(attendance.filter(a=>a.timestamp.split('T')[0]===targetDate).map(a=>a.studentId));
+      students.forEach(s=>{
+        const nameLower = s.name.toLowerCase();
+        if (query && !nameLower.includes(query.toLowerCase()) && !(s.roll||'').toLowerCase().includes(query.toLowerCase())) return;
+        if (filter === 'present' && !presentIds.has(s.id)) return;
+        if (filter === 'absent' && presentIds.has(s.id)) return;
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td><div style="display:flex;align-items:center"><div class="avatar">${(s.name||'').split(' ').map(n=>n[0]).slice(0,2).join('')}</div>
+            <div><div style="font-weight:700">${s.name}</div><div class="small muted">${s.id ? 'ID:'+s.id : ''}</div></div></div></td>
+          <td>${s.roll||'-'}</td>
+          <td>${s.lastSeen ? new Date(s.lastSeen).toLocaleString() : '<span class="muted">Never</span>'}</td>
+          <td>
+            <button class="btn" onclick="simulateMark(${s.id})">Mark Now</button>
+            <button class="btn ghost" onclick="viewProfile(${s.id})">View</button>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    // small chart generator (last 7 days)
+    function renderChart(){
+      const chart = $('trendChart');
+      chart.innerHTML = '';
+      const days = [];
+      for(let i=6;i>=0;i--){
+        const d = new Date(); d.setDate(d.getDate()-i);
+        days.push(d.toISOString().split('T')[0]);
+      }
+      const counts = days.map(day => attendance.filter(a=>a.timestamp.split('T')[0]===day).length);
+      const max = Math.max(...counts,1);
+      counts.forEach(cnt=>{
+        const bar = document.createElement('div');
+        bar.className = 'bar';
+        const height = Math.round((cnt / max) * 100);
+        const inner = document.createElement('div');
+        inner.style.height = height + '%';
+        bar.appendChild(inner);
+        const label = document.createElement('div');
+        label.style.fontSize = '11px';
+        label.style.color = 'var(--muted)';
+        label.textContent = cnt;
+        bar.appendChild(label);
+        chart.appendChild(bar);
+      });
+    }
+
+    function refreshUI(){
+      renderOverview();
+      const filter = $('filterSelect').value;
+      const q = $('searchInput').value;
+      const date = $('dateInput').value || todayISODate();
+      renderTable(filter, q, date);
+      renderChart();
+    }
+
+    // Actions
+    $('openRegister').addEventListener('click', ()=> {
+      $('modalBackdrop').style.display = 'flex';
+    });
+    $('closeModal').addEventListener('click', ()=> {
+      $('modalBackdrop').style.display = 'none';
+      $('regMsg').textContent = '';
+    });
+
+    $('saveStudent').addEventListener('click', async ()=>{
+      const name = $('regName').value.trim();
+      const roll = $('regRoll').value.trim();
+      const file = $('regPhoto').files[0];
+      if(!name || !file){ $('regMsg').textContent = 'Please provide name and photo.'; return; }
+      // convert to base64 (you'd POST this to backend in real app)
+      const b64 = await readFileAsDataURL(file);
+      // In demo we just create a student and store base64 locally.
+      const newid = (students.length?Math.max(...students.map(s=>s.id)):0) + 1;
+      students.push({id:newid, name, roll, photo: b64, lastSeen: null});
+      $('regMsg').textContent = 'Saved locally';
+      $('regName').value=''; $('regRoll').value=''; $('regPhoto').value='';
+      setTimeout(()=>{ $('modalBackdrop').style.display='none'; $('regMsg').textContent=''; refreshUI(); }, 700);
+    });
+
+    $('refreshBtn').addEventListener('click', refreshUI);
+    $('searchInput').addEventListener('input', ()=> refreshUI());
+    $('filterSelect').addEventListener('change', ()=> refreshUI());
+    $('dateInput').value = todayISODate();
+
+    // Export CSV
+    $('exportBtn').addEventListener('click', ()=>{
+      const rows = [['student_id','name','roll','timestamp','synced']];
+      attendance.forEach(a=>{
+        rows.push([a.studentId, (students.find(s=>s.id===a.studentId)||{}).name || '', (students.find(s=>s.id===a.studentId)||{}).roll || '', a.timestamp, a.synced ? '1' : '0']);
+      });
+      const csv = rows.map(r => r.map(cell => `"${String(cell).replace(/"/g,'""')}"`).join(',')).join('\n');
+      downloadBlob(csv, 'attendance_export.csv', 'text/csv;charset=utf-8;');
+    });
+
+    // Sync button (dummy)
+    $('syncNow').addEventListener('click', ()=>{
+      // pretend to sync: mark all as synced and set status on
+      attendance.forEach(a=>a.synced = true);
+      setSyncStatus(true);
+      refreshUI();
+      setTimeout(()=>{ setSyncStatus(navigator.onLine); }, 1200);
+    });
+
+    // simulate marking attendance manually from table
+    window.simulateMark = function(studentId){
+      const ts = new Date().toISOString();
+      attendance.push({ id: attendance.length+1, studentId, timestamp: ts, synced: false});
+      // update student's lastSeen
+      const s = students.find(x=>x.id===studentId);
+      if(s){ s.lastSeen = ts; }
+      refreshUI();
+    };
+
+    window.viewProfile = function(id){
+      const s = students.find(x=>x.id===id);
+      alert(`Name: ${s.name}\nRoll: ${s.roll || '-'}\nLast seen: ${s.lastSeen ? new Date(s.lastSeen).toLocaleString() : 'Never'}`);
+    };
+
+    // helpers
+    function readFileAsDataURL(file){ return new Promise((res,rej)=>{ const r=new FileReader(); r.onload=()=>res(r.result); r.onerror=rej; r.readAsDataURL(file); }); }
+    function downloadBlob(content, filename, type){
+      const blob = new Blob([content], {type});
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url; a.download = filename;
+      document.body.appendChild(a); a.click(); a.remove();
+      URL.revokeObjectURL(url);
+    }
+
+    // simple sync status indicator
+    function setSyncStatus(online){
+      const el = $('syncStatus');
+      el.className = 'status ' + (online ? 'on' : 'off');
+      el.querySelector('span:nth-child(2)').textContent = online ? 'Online' : 'Offline';
+    }
+    window.addEventListener('online', ()=> setSyncStatus(true));
+    window.addEventListener('offline', ()=> setSyncStatus(false));
+    setSyncStatus(navigator.onLine);
+
+    // initial render
+    refreshUI();
+
+    // For production: replace local logic with real endpoints. Examples:
+    // fetch('/api/get_students').then(r=>r.json()).then(data=>{ students = data; refreshUI(); });
+    // For register: POST /api/register_student {name, roll, image_b64}
+    // For mark_attendance: POST /api/mark_attendance {image_b64}
+    // For get_attendance: GET /api/get_attendance?date=YYYY-MM-DD
+
+  </script>
+</body>
+</html>
